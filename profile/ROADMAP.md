@@ -20,13 +20,14 @@ Plans can change; the order and the content of a release may move.
 ## Now — 0.4.3
 
 - **Player names:** a unique @nickname, and an optional display name in any language.
-- **A ban takes effect at once:** the player's sessions and live connections end the moment it is issued, and the player
-  is told.
+- **Access taken away ends at once:** a ban, a closed account or an admin's rights taken end the account's sessions
+  and live connections the moment it happens, and a banned player is told why.
+- **Signing out really signs out:** the next sign-in in the same browser asks for the password again.
 
 ## Next
 
-- **0.4.4 — Account security:** signing out really signs out; change or reset a forgotten password; change the email
-  address; passkeys for every account; the admin panel only by passkey.
+- **0.4.4 — Account security:** change or reset a forgotten password; change the email address; passkeys for every
+  account; the admin panel only by passkey.
 - **0.4.5 — A complete description of the API** the apps are built on, every response typed.
 - **0.4.6 — The player app, first slice:** sign up, sign in and chat one on one in the browser.
 - **0.5.0 — Games and statuses:** a catalog of games with their options; looking back through a game move by move;
