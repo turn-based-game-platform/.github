@@ -8,6 +8,18 @@ Online board games, turn by turn. Tic-tac-toe, battleship and reversi today, bui
 with player-to-player chat; lobbies, an admin panel and player progression come next. The server owns every
 rule, and each player sees the game through their own eyes, pushed to them in real time.
 
+### Where it stands
+
+| | Release | What it brings |
+|---|---|---|
+| Shipped | 0.4.3 | A unique nickname; a ban or a closed account ends every session at once; signing out really signs out |
+| **Now** | **0.4.4** | **Account security: change or reset a password, change the email address, passkeys** |
+| Next | 0.4.5 · 0.4.6 | A complete, typed description of the API · the player app's first slice in the browser |
+
+The backend is complete and tested, and runs on its server from signed releases; the web app comes next. The
+repositories are private for now and open together with the platform. Every release, shipped and planned:
+[**the roadmap**](https://github.com/turn-based-game-platform/.github/blob/main/profile/ROADMAP.md).
+
 ### The services
 
 | Repository | What it does |
@@ -35,9 +47,3 @@ security and a test kit, each proven once: [**platform-shared**](https://github.
 - **Tests** — real databases and brokers in containers (Testcontainers), end-to-end scenarios over the whole stack.
 - **Delivery** — every service a released image pinned by digest, one Compose stack; a server deploys a signed release
   by itself, checks every service and brings the release before back if a check fails. .NET Aspire for local development.
-
-### Status
-
-The backend is complete and tested, and runs on its server from signed releases; the web app comes next. The
-repositories are private for now and open together with the platform. What has shipped and what comes next: the
-[roadmap](https://github.com/turn-based-game-platform/.github/blob/main/profile/ROADMAP.md).
