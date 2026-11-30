@@ -16,18 +16,17 @@ Plans can change; the order and the content of a release may move.
   to; someone else's game, chat, invitation or profile answers "not found", so a stranger learns nothing about it; a
   request's size is bounded; a game refuses a move its rules do not know; a board or a profile is never shown out of
   date.
+- **0.4.3 — Names and access, done right.** A unique @nickname and an optional display name in any language; a ban, a
+  closed account or an admin's rights taken end the account's sessions and live connections at once, and a banned
+  player is told why; signing out really signs out — the next sign-in asks for the password again.
 
-## Now — 0.4.3
+## Now — 0.4.4
 
-- **Player names:** a unique @nickname, and an optional display name in any language.
-- **Access taken away ends at once:** a ban, a closed account or an admin's rights taken end the account's sessions
-  and live connections the moment it happens, and a banned player is told why.
-- **Signing out really signs out:** the next sign-in in the same browser asks for the password again.
+- **Account security:** change or reset a forgotten password; change the email address; passkeys for every
+  account; the admin panel only by passkey.
 
 ## Next
 
-- **0.4.4 — Account security:** change or reset a forgotten password; change the email address; passkeys for every
-  account; the admin panel only by passkey.
 - **0.4.5 — A complete description of the API** the apps are built on, every response typed.
 - **0.4.6 — The player app, first slice:** sign up, sign in and chat one on one in the browser.
 - **0.5.0 — Games and statuses:** a catalog of games with their options; looking back through a game move by move;
