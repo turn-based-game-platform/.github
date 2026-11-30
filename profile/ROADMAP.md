@@ -16,7 +16,7 @@ Plans can change; the order and the content of a release may move.
   to; someone else's game, chat, invitation or profile answers "not found", so a stranger learns nothing about it; a
   request's size is bounded; a game refuses a move its rules do not know; a board or a profile is never shown out of
   date.
-- **0.4.3 — Names and access, done right.** A unique @nickname and an optional display name in any language; a ban, a
+- **0.4.3 — Names and access, done right.** A unique nickname and an optional display name in any language; a ban, a
   closed account or an admin's rights taken end the account's sessions and live connections at once, and a banned
   player is told why; signing out really signs out — the next sign-in asks for the password again.
 
