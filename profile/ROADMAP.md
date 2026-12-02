@@ -19,15 +19,18 @@ Plans can change; the order and the content of a release may move.
 - **0.4.3 — Names and access, done right.** A unique nickname and an optional display name in any language; a ban, a
   closed account or an admin's rights taken end the account's sessions and live connections at once, and a banned
   player is told why; signing out really signs out — the next sign-in asks for the password again.
+- **0.4.4 — Account security.** A password of 16 characters and more, with a random one suggested; change it, or reset
+  a forgotten one by email; change the email address — and take the account back from the previous one; passkeys for
+  every account, the admin panel by passkey alone; guessing a password locks out only the guesser. The API the apps
+  are built on is described whole, every response typed.
 
-## Now — 0.4.4
+## Now — 0.4.5
 
-- **Account security:** change or reset a forgotten password; change the email address; passkeys for every
-  account; the admin panel only by passkey.
+- **Running smoothly:** the platform's logs in order and kept for a set time, a signal when a message fails, the last
+  gaps in the tests closed.
 
 ## Next
 
-- **0.4.5 — A complete description of the API** the apps are built on, every response typed.
 - **0.4.6 — The player app, first slice:** sign up, sign in and chat one on one in the browser.
 - **0.5.0 — Games and statuses:** a catalog of games with their options; looking back through a game move by move;
   online, busy and invisible; playing from several devices at once.
