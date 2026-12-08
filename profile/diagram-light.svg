@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="760" viewBox="0 0 960 760" role="img" aria-labelledby="title desc">
   <title id="title">How the platform's processes talk</title>
-  <desc id="desc">Browser apps reach an nginx edge proxy; the edge passes the apps to two backends-for-frontend and the sign-in to Identity. The backends-for-frontend keep their sessions in Redis, which they need, and call Identity, Chat and Game over HTTP with the access token, and the Notification hub over SignalR. Identity, Chat and Game keep a cache in the same Redis, best effort, and every service its own PostgreSQL database. Identity, Chat and Game publish events to RabbitMQ through a transactional outbox; Game takes an accepted invitation from it, Notification takes the events it pushes, and both backends-for-frontend take an account's access ending and end its sessions. Identity sends emails through an email provider; every process sends its logs, traces and metrics to Seq.</desc>
+  <desc id="desc">Browser apps reach an nginx edge proxy; the edge passes the apps to two backends-for-frontend and the sign-in to Identity. The backends-for-frontend keep their sessions in Redis, which they need, and call Identity, Chat and Game over HTTP with the access token, and the Notification hub over SignalR. Identity, Chat and Game keep a cache in the same Redis, best effort, and every service its own PostgreSQL database, Identity its scheduled Quartz jobs in it too. Identity, Chat and Game publish events to RabbitMQ through a transactional outbox; Game takes an accepted invitation from it, Notification takes the events it pushes, and both backends-for-frontend take an account's access ending and end its sessions. Identity keeps the avatars in S3-compatible object storage and sends emails through an email provider; every process sends its logs, traces and metrics to Seq.</desc>
   <defs>
     <style>
       text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
@@ -140,7 +140,7 @@
   <text class="body muted" x="40" y="530">avatars and bans</text>
   <path class="rule" d="M40 546H215"/>
   <g class="glyph"><ellipse cx="46" cy="558" rx="6" ry="2.5"/><path d="M40 558v10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-10"/></g>
-  <text class="body ink" x="58" y="568">PostgreSQL · S3 storage</text>
+  <text class="body ink" x="58" y="568">PostgreSQL · Quartz jobs</text>
 
   <rect class="card" x="243" y="450" width="207" height="136" rx="14"/>
   <text class="title ink" x="259" y="478">Chat</text>
@@ -180,11 +180,16 @@
   <circle class="ring" cx="914" cy="650" r="6"/>
   <text x="509" y="676" text-anchor="middle"><tspan class="name ink">RabbitMQ</tspan><tspan class="body muted"> · events, each leaving through a transactional outbox</tspan></text>
 
-  <!-- outside the services -->
+  <!-- outside the services: the email provider, Identity's object storage, the log viewer -->
   <path class="line" d="M48 588V702" marker-end="url(#arrow)"/>
-  <text class="small muted" x="56" y="632">emails</text>
+  <text class="small muted" x="42" y="632" text-anchor="end">emails</text>
   <rect class="chip" x="24" y="704" width="150" height="36" rx="18"/>
   <text class="label ink" x="99" y="727" text-anchor="middle">Email provider</text>
+
+  <path class="line" d="M70 588V684H270V702" marker-end="url(#arrow)"/>
+  <text class="small muted" x="78" y="632">avatars</text>
+  <rect class="chip" x="190" y="704" width="240" height="36" rx="18"/>
+  <text x="310" y="727" text-anchor="middle"><tspan class="name ink">Object storage</tspan><tspan class="body muted"> · S3, avatars</tspan></text>
 
   <rect class="chip" x="586" y="704" width="350" height="36" rx="18"/>
   <text x="761" y="727" text-anchor="middle"><tspan class="name ink">Seq</tspan><tspan class="body muted"> · logs, traces and metrics of every process</tspan></text>
