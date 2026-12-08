@@ -37,6 +37,20 @@ repositories are private for now and open together with the platform. Every rele
 Every service stands on the platform's shared libraries — error contract, persistence, messaging, caching, storage,
 security and a test kit, each proven once: [**platform-shared**](https://github.com/platform-shared).
 
+### How it fits together
+
+The apps reach the services through one edge proxy and two backends-for-frontend, which keep the session in Redis; the
+services never call each other — each keeps its own database and talks to the others only through events.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/turn-based-game-platform/.github/raw/main/profile/diagram-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://github.com/turn-based-game-platform/.github/raw/main/profile/diagram-light.svg">
+  <img alt="The browser apps reach an nginx edge proxy and two backends-for-frontend, which keep their sessions in Redis and call Identity, Chat and Game over HTTP and the Notification hub over SignalR; Identity, Chat and Game keep a cache in the same Redis and every service its own PostgreSQL database; the services talk only through RabbitMQ events, which Notification pushes to the players and which end an account's sessions in both backends-for-frontend when its access is taken away; Identity sends emails through an email provider; every process sends its logs, traces and metrics to Seq" src="https://github.com/turn-based-game-platform/.github/raw/main/profile/diagram-light.svg" width="960">
+</picture>
+
+Every process, store and link in detail:
+[**the container diagram**](https://github.com/turn-based-game-platform/tbgp-deploy#how-it-fits-together).
+
 ### How it is built
 
 - **.NET 10 and C# 14** — Clean Architecture, domain-driven design and CQRS; a PostgreSQL database per service.

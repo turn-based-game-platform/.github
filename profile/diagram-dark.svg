@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="760" viewBox="0 0 960 760" role="img" aria-labelledby="title desc">
+  <title id="title">How the platform's processes talk</title>
+  <desc id="desc">Browser apps reach an nginx edge proxy; the edge passes the apps to two backends-for-frontend and the sign-in to Identity. The backends-for-frontend keep their sessions in Redis, which they need, and call Identity, Chat and Game over HTTP with the access token, and the Notification hub over SignalR. Identity, Chat and Game keep a cache in the same Redis, best effort, and every service its own PostgreSQL database. Identity, Chat and Game publish events to RabbitMQ through a transactional outbox; Game takes an accepted invitation from it, Notification takes the events it pushes, and both backends-for-frontend take an account's access ending and end its sessions. Identity sends emails through an email provider; every process sends its logs, traces and metrics to Seq.</desc>
+  <defs>
+    <style>
+      text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+      .bg{fill:#0c0d11}
+      .grid{fill:none;stroke:#18191d;stroke-width:1}
+      .card{fill:#121317;stroke:#2a2b31;stroke-width:1}
+      .chip{fill:#15161a;stroke:#323132;stroke-width:1}
+      .soon{stroke:#4c4d55;stroke-dasharray:5 4}
+      .group{fill:#111216;fill-opacity:.6;stroke:#24252b;stroke-width:1}
+      .rule{stroke:#24252a;stroke-width:1}
+      .ink{fill:#ecedf1}
+      .muted{fill:#9a9ca8}
+      .line{fill:none;stroke:#5d606b;stroke-width:1.5}
+      .head{fill:#5d606b}
+      .push{fill:none;stroke:#ffb224;stroke-width:2}
+      .push-head,.dot{fill:#ffb224}
+      .rail{fill:none;stroke:#ecedf1;stroke-width:2.5;stroke-linecap:round}
+      .ring{fill:none;stroke:#ecedf1;stroke-width:2.5}
+      .glyph{fill:none;stroke:#9a9ca8;stroke-width:1.2}
+      .title{font-size:15px;font-weight:600}
+      .name{font-size:13px;font-weight:600}
+      .label{font-size:13px}
+      .body{font-size:12px}
+      .small{font-size:11px}
+      .caption{font-size:12px;font-weight:600}
+    </style>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path class="grid" d="M40 0H0V40"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="grid-fade">
+      <rect width="960" height="760" fill="url(#fade)"/>
+    </mask>
+    <radialGradient id="glow" cx="110" cy="60" r="320" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffb224" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#ffb224" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path class="head" d="M0 1L9 5L0 9z"/>
+    </marker>
+    <marker id="arrow-push" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path class="push-head" d="M0 1L9 5L0 9z"/>
+    </marker>
+  </defs>
+
+  <!-- background: near-black, a faint grid fading in from the left, the amber glow of the banner -->
+  <rect class="bg" width="960" height="760"/>
+  <rect width="960" height="760" fill="url(#grid)" mask="url(#grid-fade)"/>
+  <rect width="960" height="760" fill="url(#glow)"/>
+
+  <!-- legend -->
+  <g>
+    <path class="line" d="M800 44H834" marker-end="url(#arrow)"/>
+    <text class="small muted" x="846" y="48">HTTP(S) · Redis</text>
+    <path class="push" d="M800 66H834" marker-end="url(#arrow-push)"/>
+    <text class="small muted" x="846" y="70">SignalR push</text>
+    <circle class="ring" cx="804" cy="88" r="4"/>
+    <path class="rail" d="M810 88H834"/>
+    <text class="small muted" x="846" y="92">events on RabbitMQ</text>
+    <rect class="chip soon" x="800" y="103" width="34" height="14" rx="7"/>
+    <text class="small muted" x="846" y="114">still to come</text>
+  </g>
+
+  <!-- the browser -->
+  <rect class="chip" x="24" y="32" width="146" height="36" rx="18"/>
+  <text class="label ink" x="97" y="55" text-anchor="middle">Sign-in pages</text>
+  <rect class="chip soon" x="264" y="32" width="150" height="36" rx="18"/>
+  <text x="339" y="55" text-anchor="middle"><tspan class="label ink">Player app</tspan><tspan class="small muted" dx="6">to come</tspan></text>
+  <rect class="chip soon" x="548" y="32" width="150" height="36" rx="18"/>
+  <text x="623" y="55" text-anchor="middle"><tspan class="label ink">Admin app</tspan><tspan class="small muted" dx="6">to come</tspan></text>
+
+  <path class="line" d="M97 68V111" marker-end="url(#arrow)"/>
+  <path class="line" d="M339 68V111" marker-end="url(#arrow)"/>
+  <path class="line" d="M623 68V111" marker-end="url(#arrow)"/>
+  <text class="small muted" x="481" y="94" text-anchor="middle">HTTPS · WebSocket</text>
+
+  <!-- the edge -->
+  <rect class="chip" x="24" y="112" width="748" height="34" rx="17"/>
+  <text x="398" y="134" text-anchor="middle"><tspan class="name ink">Edge proxy</tspan><tspan class="body muted"> · nginx</tspan></text>
+
+  <path class="line" d="M339 146V217" marker-end="url(#arrow)"/>
+  <path class="line" d="M623 146V217" marker-end="url(#arrow)"/>
+  <path class="line" d="M97 146V449" marker-end="url(#arrow)"/>
+  <text class="small muted" x="107" y="250">sign-in pages,</text>
+  <text class="small muted" x="107" y="265">OpenID Connect</text>
+
+  <!-- the backends-for-frontend -->
+  <rect class="group" x="190" y="186" width="582" height="136" rx="16"/>
+  <text class="caption muted" x="481" y="206" text-anchor="middle">Backends-for-frontend · YARP</text>
+
+  <rect class="card" x="204" y="218" width="270" height="88" rx="12"/>
+  <text class="title ink" x="220" y="243">Player BFF</text>
+  <text class="body muted" x="220" y="263">the session, the tokens,</text>
+  <text class="body muted" x="220" y="279">one origin for the app</text>
+
+  <rect class="card" x="488" y="218" width="270" height="88" rx="12"/>
+  <text class="title ink" x="504" y="243">Admin BFF</text>
+  <text class="body muted" x="504" y="263">admin-only routes,</text>
+  <text class="body muted" x="504" y="279">systems overview:</text>
+  <text class="body muted" x="504" y="295">versions and readiness</text>
+
+  <!-- an account's access taken away: from the bus to both backends-for-frontend, which end its sessions -->
+  <path class="line" d="M914 644V296H774" marker-end="url(#arrow)"/>
+  <text class="small muted" x="784" y="276">access ended:</text>
+  <text class="small muted" x="784" y="290">its sessions end</text>
+
+  <!-- Redis: the sessions of the backends-for-frontend, and the services' cache -->
+  <path class="line" d="M490 323V345" marker-end="url(#arrow)"/>
+  <rect class="card" x="360" y="346" width="260" height="68" rx="12"/>
+  <text class="title ink" x="376" y="371">Redis</text>
+  <text class="body muted" x="376" y="391">the BFFs' sessions, required;</text>
+  <text class="body muted" x="376" y="406">the services' cache, best effort</text>
+
+  <!-- HTTP from the backends-for-frontend to the services, SignalR to the hub -->
+  <path class="line" d="M206 323V449" marker-end="url(#arrow)"/>
+  <path class="line" d="M262 323V449" marker-end="url(#arrow)"/>
+  <path class="line" d="M645 323V449" marker-end="url(#arrow)"/>
+  <text class="small muted" x="270" y="352">HTTP with the</text>
+  <text class="small muted" x="270" y="366">access token</text>
+  <path class="push" d="M740 324V449" marker-start="url(#arrow-push)" marker-end="url(#arrow-push)"/>
+  <text class="small muted" x="750" y="392">SignalR · WebSocket</text>
+
+  <!-- the services' cache in Redis; Identity's link steps over Chat's -->
+  <path class="line" d="M224 449V392H256a6 6 0 0 1 12 0H359" marker-end="url(#arrow)"/>
+  <path class="line" d="M420 449V415" marker-end="url(#arrow)"/>
+  <path class="line" d="M560 449V415" marker-end="url(#arrow)"/>
+
+  <!-- the services -->
+  <rect class="card" x="24" y="450" width="207" height="136" rx="14"/>
+  <text class="title ink" x="40" y="478">Identity</text>
+  <text class="body muted" x="40" y="498">OpenID Connect server,</text>
+  <text class="body muted" x="40" y="514">accounts, player profiles,</text>
+  <text class="body muted" x="40" y="530">avatars and bans</text>
+  <path class="rule" d="M40 546H215"/>
+  <g class="glyph"><ellipse cx="46" cy="558" rx="6" ry="2.5"/><path d="M40 558v10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-10"/></g>
+  <text class="body ink" x="58" y="568">PostgreSQL · S3 storage</text>
+
+  <rect class="card" x="243" y="450" width="207" height="136" rx="14"/>
+  <text class="title ink" x="259" y="478">Chat</text>
+  <text class="body muted" x="259" y="498">conversations and</text>
+  <text class="body muted" x="259" y="514">messages between players,</text>
+  <text class="body muted" x="259" y="530">invitations to a game</text>
+  <path class="rule" d="M259 546H434"/>
+  <g class="glyph"><ellipse cx="265" cy="558" rx="6" ry="2.5"/><path d="M259 558v10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-10"/></g>
+  <text class="body ink" x="277" y="568">PostgreSQL</text>
+
+  <rect class="card" x="462" y="450" width="207" height="136" rx="14"/>
+  <text class="title ink" x="478" y="478">Game</text>
+  <text class="body muted" x="478" y="498">server-authoritative game</text>
+  <text class="body muted" x="478" y="514">sessions, one pluggable</text>
+  <text class="body muted" x="478" y="530">processor per game</text>
+  <path class="rule" d="M478 546H653"/>
+  <g class="glyph"><ellipse cx="484" cy="558" rx="6" ry="2.5"/><path d="M478 558v10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-10"/></g>
+  <text class="body ink" x="496" y="568">PostgreSQL</text>
+
+  <rect class="card" x="681" y="450" width="207" height="136" rx="14"/>
+  <circle class="dot" cx="866" cy="472" r="5"/>
+  <text class="title ink" x="697" y="478">Notification</text>
+  <text class="body muted" x="697" y="498">real-time push over</text>
+  <text class="body muted" x="697" y="514">SignalR: each player gets</text>
+  <text class="body muted" x="697" y="530">their own view of a game</text>
+  <path class="rule" d="M697 546H872"/>
+  <g class="glyph"><ellipse cx="703" cy="558" rx="6" ry="2.5"/><path d="M697 558v10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-10"/></g>
+  <text class="body ink" x="715" y="568">PostgreSQL · bus tables</text>
+
+  <!-- events: Identity and Game publish and consume, Chat publishes, Notification and both BFFs consume -->
+  <path class="line" d="M127.5 588V646" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path class="line" d="M346.5 587V646" marker-end="url(#arrow)"/>
+  <path class="line" d="M565.5 588V646" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <path class="push" d="M784.5 648V589" marker-end="url(#arrow-push)"/>
+  <path class="rail" d="M110 650H908"/>
+  <circle class="ring" cx="103" cy="650" r="6"/>
+  <circle class="ring" cx="914" cy="650" r="6"/>
+  <text x="509" y="676" text-anchor="middle"><tspan class="name ink">RabbitMQ</tspan><tspan class="body muted"> · events, each leaving through a transactional outbox</tspan></text>
+
+  <!-- outside the services -->
+  <path class="line" d="M48 588V702" marker-end="url(#arrow)"/>
+  <text class="small muted" x="56" y="632">emails</text>
+  <rect class="chip" x="24" y="704" width="150" height="36" rx="18"/>
+  <text class="label ink" x="99" y="727" text-anchor="middle">Email provider</text>
+
+  <rect class="chip" x="586" y="704" width="350" height="36" rx="18"/>
+  <text x="761" y="727" text-anchor="middle"><tspan class="name ink">Seq</tspan><tspan class="body muted"> · logs, traces and metrics of every process</tspan></text>
+</svg>
