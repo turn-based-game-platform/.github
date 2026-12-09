@@ -23,15 +23,17 @@ Plans can change; the order and the content of a release may move.
   a forgotten one by email; change the email address — and take the account back from the previous one; passkeys for
   every account, the admin panel by passkey alone; guessing a password locks out only the guesser. The API the apps
   are built on is described whole, every response typed.
+- **0.4.5 — Run as in production.** Every request traced through the services, the database and the message bus, and
+  each service's load watched; the logs kept for a set time and set up together with the platform; a message that
+  failed can be sent again once its cause is fixed; a secure way in from the internet, still closed until the player
+  app; the API documents readable and alike in every service.
 
-## Now — 0.4.5
+## Now — 0.4.6
 
-- **Running smoothly:** the platform's logs in order and kept for a set time, a signal when a message fails, the last
-  gaps in the tests closed.
+- **The player app, first slice:** sign up, sign in and chat one on one in the browser — and the platform opens.
 
 ## Next
 
-- **0.4.6 — The player app, first slice:** sign up, sign in and chat one on one in the browser.
 - **0.5.0 — Games and statuses:** a catalog of games with their options; looking back through a game move by move;
   online, busy and invisible; playing from several devices at once.
 - **0.6.0 — Chats:** group chats, a feed of your chats with unread counts, message search, messages encrypted at rest,
