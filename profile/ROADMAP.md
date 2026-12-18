@@ -30,7 +30,7 @@ Plans can change; the order and the content of a release may move.
 
 ## Now — 0.4.6
 
-- **The player app, first slice:** sign up, sign in and chat one on one in the browser — and the platform opens.
+- **The player app, first slice:** sign up, sign in and chat one on one in the browser.
 
 ## Next
 
