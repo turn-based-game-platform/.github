@@ -27,8 +27,11 @@ Plans can change; the order and the content of a release may move.
   each service's load watched; the logs kept for a set time and set up together with the platform; a message that
   failed can be sent again once its cause is fixed; a secure way in from the internet, still closed until the player
   app; the API documents readable and alike in every service.
+- **0.4.6 — Kept safe.** The whole platform on the latest .NET security fixes; every image built for the machine it
+  runs on alone — the largest now a third of its former size; a server that keeps only the releases it may return to
+  and writes far fewer lines.
 
-## Now — 0.4.6
+## Now — 0.4.7
 
 - **The player app, first slice:** sign up, sign in and chat one on one in the browser.
 
