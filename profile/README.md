@@ -79,7 +79,7 @@ Every process, store and link in detail:
   every decision and every defect found is recorded with its cause, a sweep for its kind and the test that holds it.
 - **One standard in every repository** — .NET 10 and C# 14, Clean Architecture, domain-driven design and CQRS; shared
   libraries and one set of build checks: analyzers as errors, architecture tests, banned APIs, secret scanning, a
-  vulnerability audit.
+  vulnerability audit; one pipeline for every service, each action it calls pinned by its commit.
 - **Server-authoritative, in real time** — RabbitMQ events through a transactional outbox, SignalR pushing each player
   their own view; the server is the only judge of a move. Sign-in by an OpenID Connect server of our own (OpenIddict,
   passkeys).
