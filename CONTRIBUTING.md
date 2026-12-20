@@ -16,7 +16,7 @@ The whole platform from its released images, the development stack, a service fr
 
 ## A pull request
 
-- From a feature branch: to `develop` in a service, a backend-for-frontend and the platform host, to `main` elsewhere.
+- From a feature branch to `develop`, in every repository; `main` takes a pull request from `develop` — a release.
   Its checks must pass — the build under the shared analyzers, the format gate, the tests.
 - Commits follow Conventional Commits, one line each: `type(scope): description`, one behaviour per commit.
 - Tests come with the change; a fix comes with a test that failed before it.
