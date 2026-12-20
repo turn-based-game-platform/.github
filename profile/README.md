@@ -5,9 +5,7 @@
 </picture>
 
 Online turn-based board games. One engineer built the whole platform behind them, from requirements to releases, the
-way a full team would. Tic-tac-toe, battleship and reversi today, built to be played live in the browser
-with player-to-player chat; lobbies, an admin panel and player progression come next. The server owns every
-rule, and each player sees the game through their own eyes, pushed to them in real time.
+way a full team would.
 
 ### Where it stands
 
@@ -88,3 +86,9 @@ Every process, store and link in detail:
   scanning, a release train with honest changelogs and a page per version, a definition of done the tooling enforces.
 - **AI agents, governed** — written with AI coding agents under these rules, gates and reviews; the architecture and
   every decision stay with the author.
+
+### The games
+
+- **Today:** tic-tac-toe, battleship and reversi. The server owns every rule, and each player sees the board through
+  their own eyes, pushed to them in real time.
+- **Next:** played live in the browser with player-to-player chat, then lobbies, an admin panel and player progression.
