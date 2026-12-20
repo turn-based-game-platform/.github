@@ -1,9 +1,11 @@
 # Every action a workflow here calls is pinned by its commit, its version in a comment: a tag can be moved to other code,
-# a commit cannot. Dependabot proposes the next version by a pull request, the comment moved with it.
+# a commit cannot. Dependabot proposes the next version by a pull request, the comment moved with it - to develop, as
+# every change goes in (the default branch stays main: the profile and the community files are read from it).
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    target-branch: develop
     schedule:
       interval: weekly
     commit-message:
