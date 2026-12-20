@@ -1,0 +1,172 @@
+name: Process release
+
+# A merge to main releases a process of the platform - a service or a BFF - called by the process's own
+# main-pipeline.yml: the gate runs again, the image goes to GHCR (tags: the version and sha-<commit>, never latest) and
+# the merge commit gets the annotated tag v<version>, whose message names every image it pushed by digest, a line each -
+# that digest is what the platform release pins. A version that already has its tag, or no changelog section, stops the
+# run before anything is published: every merge to main carries a new <VersionPrefix>. A caller pins this file by its
+# commit; every action here is pinned by its commit too, its version in a comment, which Dependabot moves on.
+
+on:
+  workflow_call:
+    inputs:
+      project:
+        description: The project whose VersionPrefix is the process's version - its .Api project.
+        required: true
+        type: string
+      extra-image:
+        description: An image the process releases beside its own under the same version (its name in this organization's GHCR); none when empty.
+        required: false
+        type: string
+        default: ''
+      extra-image-context:
+        description: The folder the extra image is built from; given exactly when extra-image is.
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: write   # the version tag and its release page
+  packages: write   # the images in GHCR; reading the platform's packages too
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    env:
+      # Platform.Shared.* (the platform-shared organization) and TurnBasedGame.Contracts (this one) come from GitHub
+      # Packages' NuGet feeds, which ask for a token even for a public package: the run's own token reads them.
+      NuGetPackageSourceCredentials_PlatformShared: Username=${{ github.actor }};Password=${{ github.token }}
+      NuGetPackageSourceCredentials_TurnBasedGame: Username=${{ github.actor }};Password=${{ github.token }}
+      IMAGE: ghcr.io/${{ github.repository }}
+      EXTRA_IMAGE: ${{ inputs.extra-image && format('ghcr.io/{0}/{1}', github.repository_owner, inputs.extra-image) || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0   # the tags: is this version released already?
+
+      # The SDK global.json names: the runner image carries newer ones, which would build with other analyzers.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Version
+        id: version
+        env:
+          PROJECT: ${{ inputs.project }}
+          EXTRA_CONTEXT: ${{ inputs.extra-image-context }}
+        run: |
+          if [ "${EXTRA_IMAGE:+set}" != "${EXTRA_CONTEXT:+set}" ]; then
+            echo "::error::extra-image and extra-image-context are given together or not at all"
+            exit 1
+          fi
+          version=$(dotnet msbuild "$PROJECT" -getProperty:VersionPrefix)
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "::error::v$version is released already - raise <VersionPrefix> in Directory.Build.props"
+            exit 1
+          fi
+          if ! grep -q "^## \[${version//./\\.}\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no section for $version - the release's page is made of it"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Restore
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Verify formatting (whitespace, style, analyzers)
+        run: dotnet format --verify-no-changes --no-restore
+
+      - name: Test
+        run: dotnet test --no-build --configuration Release --verbosity normal
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Image
+        id: image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          provenance: false   # a plain image manifest: the digest names the image itself
+          secrets: |
+            nuget_token=${{ github.token }}
+          build-args: |
+            SOURCE_REVISION=${{ github.sha }}
+          tags: |
+            ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
+            ${{ env.IMAGE }}:sha-${{ steps.version.outputs.short }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+
+      # An image released with the process, under its version - the platform's compose runs it without the process's
+      # repository, and the tag's message names its digest on a line of its own.
+      - name: Extra image
+        id: extra
+        if: inputs.extra-image != ''
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ inputs.extra-image-context }}
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: |
+            ${{ env.EXTRA_IMAGE }}:${{ steps.version.outputs.version }}
+            ${{ env.EXTRA_IMAGE }}:sha-${{ steps.version.outputs.short }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+
+      - name: Version tag
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          DIGEST: ${{ steps.image.outputs.digest }}
+          EXTRA_DIGEST: ${{ steps.extra.outputs.digest }}
+        run: |
+          images=("$IMAGE@$DIGEST")
+          [ -z "$EXTRA_IMAGE" ] || images+=("$EXTRA_IMAGE@$EXTRA_DIGEST")
+          message=()
+          for image in "${images[@]}"; do message+=(-m "image $image"); done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v$VERSION" "${message[@]}" "$GITHUB_SHA"
+          git push origin "v$VERSION"
+          for image in "${images[@]}"; do
+            printf '### %s:%s\n\n- digest: `%s`\n- tag: `v%s` on `%s`\n\n' \
+              "${image%@*}" "$VERSION" "${image#*@}" "$VERSION" "$GITHUB_SHA"
+          done >> "$GITHUB_STEP_SUMMARY"
+
+      # The version's page on GitHub, made of the repository's own files only: its changelog section, every image the
+      # version pushed by digest (the tag's message), the changes since the version before.
+      - name: Release page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          notes="$RUNNER_TEMP/release-notes.md"
+          previous=$(git tag --list 'v*' --sort=-version:refname | { grep -vx "v$VERSION" || true; } | sed -n 1p)
+          {
+            awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 {p = 1; next} /^## \[/ {p = 0} p' CHANGELOG.md
+            echo
+            echo "**Images**"
+            echo
+            git tag --list --format='%(contents)' "v$VERSION" | sed -n 's/^image \(.*\)$/- `\1`/p'
+            if [ -n "$previous" ]; then
+              echo
+              echo "**Changes:** $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$previous...v$VERSION"
+            fi
+          } > "$notes"
+          gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file "$notes"
