@@ -19,6 +19,12 @@ The backend is complete and tested, and runs on its server from signed releases;
 open — every repository but the web app's, which opens with its first slice. Every release, shipped and planned:
 [**the roadmap**](https://github.com/turn-based-game-platform/.github/blob/main/profile/ROADMAP.md).
 
+### The games
+
+- **Today:** tic-tac-toe, battleship and reversi. The server owns every rule, and each player sees the board through
+  their own eyes, pushed to them in real time.
+- **Next:** played live in the browser with player-to-player chat, then lobbies, an admin panel and player progression.
+
 ### Try it
 
 - **Run the whole platform** on your machine, from its released images — Docker alone, no SDK, no token:
@@ -86,9 +92,3 @@ Every process, store and link in detail:
   scanning, a release train with honest changelogs and a page per version, a definition of done the tooling enforces.
 - **AI agents, governed** — written with AI coding agents under these rules, gates and reviews; the architecture and
   every decision stay with the author.
-
-### The games
-
-- **Today:** tic-tac-toe, battleship and reversi. The server owns every rule, and each player sees the board through
-  their own eyes, pushed to them in real time.
-- **Next:** played live in the browser with player-to-player chat, then lobbies, an admin panel and player progression.
