@@ -4,8 +4,8 @@
   <img alt="Turn-Based Game Platform — real-time turn-based board games on .NET microservices" src="https://github.com/turn-based-game-platform/.github/raw/main/profile/banner-dark.png">
 </picture>
 
-Online board games, turn by turn — and a platform one engineer built end to end the way a whole team would: the games
-are the canvas, the engineering is the point. Tic-tac-toe, battleship and reversi today, built to be played live in the browser
+Online turn-based board games. One engineer built the whole platform behind them, from requirements to releases, the
+way a full team would. Tic-tac-toe, battleship and reversi today, built to be played live in the browser
 with player-to-player chat; lobbies, an admin panel and player progression come next. The server owns every
 rule, and each player sees the game through their own eyes, pushed to them in real time.
 
