@@ -1,0 +1,55 @@
+name: Process checks
+
+# The checks of a pull request to every process of the platform - each service and both BFFs - called by the process's
+# own pr-pipeline.yml: restore, gitleaks over the pull request's commits, build, the format gate, the tests. A caller
+# pins this file by its commit, so its checks change only by a commit of its own; every action here is pinned by its
+# commit too, its version in a comment, which Dependabot moves on.
+
+on:
+  workflow_call:
+
+# The checks read the repository and the platform's packages, nothing else.
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  build-test-format:
+    # A fixed image, moved on deliberately (ubuntu-latest switches under us).
+    runs-on: ubuntu-24.04
+    env:
+      # Platform.Shared.* (the platform-shared organization) and TurnBasedGame.Contracts (this one) come from GitHub
+      # Packages' NuGet feeds, which ask for a token even for a public package: the run's own token reads them.
+      NuGetPackageSourceCredentials_PlatformShared: Username=${{ github.actor }};Password=${{ github.token }}
+      NuGetPackageSourceCredentials_TurnBasedGame: Username=${{ github.actor }};Password=${{ github.token }}
+    steps:
+      # The whole history: gitleaks below reads this pull request's commits against its base.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # The SDK global.json names: the runner image carries newer ones, which would build with other analyzers.
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore
+
+      # gitleaks over this pull request's commits, run once: the platform's text rules (from the shared checks' package,
+      # restored above) extend the repository's .gitleaks.toml, which extends gitleaks' own. The image is pinned by digest.
+      - name: Secrets and the platform's text rules (gitleaks)
+        run: |
+          rules=$(dirname "$(find ~/.nuget/packages/platform.shared.build -path '*/gitleaks/platform.toml')")
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -v "$rules:/rules:ro" -w /repo \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git --config /rules/platform.toml --redact --no-banner --log-opts="origin/${{ github.base_ref }}..HEAD"
+
+      - name: Build
+        run: dotnet build --no-restore --configuration Release
+
+      - name: Verify formatting (whitespace, style, analyzers)
+        run: dotnet format --verify-no-changes --no-restore
+
+      - name: Test
+        run: dotnet test --no-build --configuration Release --verbosity normal
