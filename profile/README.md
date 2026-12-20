@@ -20,6 +20,23 @@ The backend is complete and tested, and runs on its server from signed releases;
 open — every repository but the web app's, which opens with its first slice. Every release, shipped and planned:
 [**the roadmap**](https://github.com/turn-based-game-platform/.github/blob/main/profile/ROADMAP.md).
 
+### Try it
+
+- **Run the whole platform** on your machine, from its released images — Docker alone, no SDK, no token:
+
+  ```
+  git clone https://github.com/turn-based-game-platform/tbgp-deploy.git
+  cd tbgp-deploy
+  docker compose up -d --wait
+  ```
+
+  What answers where, and the local owner's sign-in: [run it locally](https://github.com/turn-based-game-platform/tbgp-deploy#run-it-locally).
+- **Develop on it:** [`tbgp-platform-host`](https://github.com/turn-based-game-platform/tbgp-platform-host) runs every
+  service from its source on .NET Aspire, with the end-to-end tests beside it.
+- **Build a service:** the .NET SDK its `global.json` names, Docker for the tests, and a GitHub token with
+  `read:packages` — GitHub Packages asks for one even for public packages:
+  [build a service from source](https://github.com/turn-based-game-platform/tbgp-deploy#build-a-service-from-source).
+
 ### The services
 
 | Repository | What it does |
