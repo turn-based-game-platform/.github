@@ -1,0 +1,21 @@
+name: Feature request
+description: Something the platform could do for a player or an operator.
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        What is already planned is in the
+        [roadmap](https://github.com/turn-based-game-platform/.github/blob/main/profile/ROADMAP.md).
+  - type: textarea
+    id: need
+    attributes:
+      label: The need
+      description: Who needs it, and what they cannot do today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+      description: How it could work — a sketch is enough.
