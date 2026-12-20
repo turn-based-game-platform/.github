@@ -12,8 +12,8 @@ rule, and each player sees the game through their own eyes, pushed to them in re
 
 | | Release | What it brings |
 |---|---|---|
-| Shipped | 0.4.5 | Run as in production: every request traced, each service's load watched, a secure way in from the internet |
-| **Now** | **0.4.6** | **The player app's first slice in the browser** |
+| Shipped | 0.4.6 | Kept safe: the latest .NET security fixes, lighter images, a quieter server |
+| **Now** | **0.4.7** | **The player app's first slice in the browser** |
 | Next | 0.5.0 | Games and statuses |
 
 The backend is complete and tested, and runs on its server from signed releases; the web app comes next. The code is
