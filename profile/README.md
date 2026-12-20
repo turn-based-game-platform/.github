@@ -4,10 +4,8 @@
   <img alt="Turn-Based Game Platform — real-time turn-based board games on .NET microservices" src="https://github.com/turn-based-game-platform/.github/raw/main/profile/banner-dark.png">
 </picture>
 
-Online board games, turn by turn — and a platform one engineer built end to end the way a whole team would: the games
-are the canvas, the engineering is the point. Tic-tac-toe, battleship and reversi today, built to be played live in the browser
-with player-to-player chat; lobbies, an admin panel and player progression come next. The server owns every
-rule, and each player sees the game through their own eyes, pushed to them in real time.
+Online turn-based board games. One engineer built the whole platform behind them, from requirements to releases, the
+way a full team would.
 
 ### Where it stands
 
@@ -20,6 +18,12 @@ rule, and each player sees the game through their own eyes, pushed to them in re
 The backend is complete and tested, and runs on its server from signed releases; the web app comes next. The code is
 open — every repository but the web app's, which opens with its first slice. Every release, shipped and planned:
 [**the roadmap**](https://github.com/turn-based-game-platform/.github/blob/main/profile/ROADMAP.md).
+
+### The games
+
+- **Today:** tic-tac-toe, battleship and reversi. The server owns every rule, and each player sees the board through
+  their own eyes, pushed to them in real time.
+- **Next:** played live in the browser with player-to-player chat, then lobbies, an admin panel and player progression.
 
 ### Try it
 
