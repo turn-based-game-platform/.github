@@ -4,7 +4,8 @@
   <img alt="Turn-Based Game Platform — real-time turn-based board games on .NET microservices" src="https://github.com/turn-based-game-platform/.github/raw/main/profile/banner-dark.png">
 </picture>
 
-Online board games, turn by turn. Tic-tac-toe, battleship and reversi today, built to be played live in the browser
+Online board games, turn by turn — and a platform built end to end the way a team builds one: the games are the canvas,
+the engineering is the point. Tic-tac-toe, battleship and reversi today, built to be played live in the browser
 with player-to-player chat; lobbies, an admin panel and player progression come next. The server owns every
 rule, and each player sees the game through their own eyes, pushed to them in real time.
 
@@ -70,11 +71,18 @@ Every process, store and link in detail:
 
 ### How it is built
 
-- **.NET 10 and C# 14** — Clean Architecture, domain-driven design and CQRS; a PostgreSQL database per service.
-- **Messages, not calls** — the services talk only through RabbitMQ, each event leaving through a transactional outbox.
-- **Real time** — SignalR pushes each player their own view of the game; the server is the only judge of a move.
-- **Backend-for-frontend** — YARP in front of the services, the session in Redis; the browser never holds a token.
-- **Sign-in** — an OpenID Connect server of our own (OpenIddict).
-- **Tests** — real databases and brokers in containers (Testcontainers), end-to-end scenarios over the whole stack.
-- **Delivery** — every service a released image pinned by digest, one Compose stack; a server deploys a signed release
-  by itself, checks every service and brings the release before back if a check fails. .NET Aspire for local development.
+- **Written before it is coded** — requirements, platform conventions, a specification and design notes come first;
+  every decision and every defect found is recorded with its cause, a sweep for its kind and the test that holds it.
+- **One standard in every repository** — .NET 10 and C# 14, Clean Architecture, domain-driven design and CQRS; shared
+  libraries and one set of build checks: analyzers as errors, architecture tests, banned APIs, secret scanning, a
+  vulnerability audit.
+- **Server-authoritative, in real time** — RabbitMQ events through a transactional outbox, SignalR pushing each player
+  their own view; the server is the only judge of a move. Sign-in by an OpenID Connect server of our own (OpenIddict,
+  passkeys).
+- **Tested for real** — databases and brokers in containers (Testcontainers), end-to-end scenarios through the edge, a
+  scenario catalog held to the API both ways.
+- **Delivery without hands** — images pinned by digest, a release checked end to end on every pull request, a signed
+  tag the server deploys, checks and rolls back by itself; logs, traces and metrics in one place. .NET Aspire for local
+  development.
+- **AI agents, governed** — written with AI coding agents under these rules, gates and reviews; the architecture and
+  every decision stay with the author.
