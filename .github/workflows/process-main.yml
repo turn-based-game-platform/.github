@@ -145,6 +145,7 @@ jobs:
           git tag -a "v$VERSION" "${message[@]}" "$GITHUB_SHA"
           git push origin "v$VERSION"
           for image in "${images[@]}"; do
+            # shellcheck disable=SC2016 # the backticks are Markdown's, not a command substitution
             printf '### %s:%s\n\n- digest: `%s`\n- tag: `v%s` on `%s`\n\n' \
               "${image%@*}" "$VERSION" "${image#*@}" "$VERSION" "$GITHUB_SHA"
           done >> "$GITHUB_STEP_SUMMARY"
@@ -163,6 +164,7 @@ jobs:
             echo
             echo "**Images**"
             echo
+            # shellcheck disable=SC2016 # the backticks are Markdown's, not a command substitution
             git tag --list --format='%(contents)' "v$VERSION" | sed -n 's/^image \(.*\)$/- `\1`/p'
             if [ -n "$previous" ]; then
               echo
