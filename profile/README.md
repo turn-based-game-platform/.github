@@ -4,8 +4,8 @@
   <img alt="Turn-Based Game Platform — real-time turn-based board games on .NET microservices" src="https://github.com/turn-based-game-platform/.github/raw/main/profile/banner-dark.png">
 </picture>
 
-Online board games, turn by turn — and a platform built end to end the way a team builds one: the games are the canvas,
-the engineering is the point. Tic-tac-toe, battleship and reversi today, built to be played live in the browser
+Online board games, turn by turn — and a platform one engineer built end to end the way a whole team would: the games
+are the canvas, the engineering is the point. Tic-tac-toe, battleship and reversi today, built to be played live in the browser
 with player-to-player chat; lobbies, an admin panel and player progression come next. The server owns every
 rule, and each player sees the game through their own eyes, pushed to them in real time.
 
@@ -84,5 +84,7 @@ Every process, store and link in detail:
 - **Delivery without hands** — images pinned by digest, a release checked end to end on every pull request, a signed
   tag the server deploys, checks and rolls back by itself; logs, traces and metrics in one place. .NET Aspire for local
   development.
+- **Run like a team's** — every change through a pull request and its checks, protected branches and tags, code
+  scanning, a release train with honest changelogs and a page per version, a definition of done the tooling enforces.
 - **AI agents, governed** — written with AI coding agents under these rules, gates and reviews; the architecture and
   every decision stay with the author.
