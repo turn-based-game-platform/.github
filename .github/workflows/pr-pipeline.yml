@@ -1,0 +1,28 @@
+name: PR pipeline
+
+# The checks of this repository's own pull requests and of their merges: actionlint over every workflow here - the
+# shared pipelines every process calls among them - with shellcheck over their scripts. The image is pinned by its
+# digest, every action by its commit, its version in a comment, which Dependabot moves on.
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+# The check reads the repository, nothing else.
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    # A fixed image, moved on deliberately (ubuntu-latest switches under us).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Workflows (actionlint, shellcheck)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -w /repo \
+            rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
