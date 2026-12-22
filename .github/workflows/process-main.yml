@@ -155,7 +155,7 @@ jobs:
         with:
           subject-name: ${{ env.IMAGE }}
           subject-digest: ${{ steps.image.outputs.digest }}
-          create-storage-record: false
+          create-storage-record: false   # GitHub's artifact records serve deployments the platform does not record there
 
       # An image released with the process, under its version - the platform's compose runs it without the process's
       # repository, and the tag's message names its digest on a line of its own.
@@ -181,7 +181,7 @@ jobs:
         with:
           subject-name: ${{ env.EXTRA_IMAGE }}
           subject-digest: ${{ steps.extra.outputs.digest }}
-          create-storage-record: false
+          create-storage-record: false   # GitHub's artifact records serve deployments the platform does not record there
 
       # The tag names the images by digest, so it comes after them; from then on no one moves it (a ruleset), and a
       # later commit with this version stops at the version's check.
