@@ -1,0 +1,60 @@
+name: Release version
+
+# The version a merge to main releases, for a repository whose version is a package.json's: checked by the shared
+# scripts' release-version.sh - new, above the last release, with its changelog section, the release before it run - on
+# the merge, and on a pull request to main before it. A process checks its own in process-pr.yml and process-main.yml,
+# where the SDK reads its project. A caller pins this file by its commit.
+
+on:
+  workflow_call:
+    inputs:
+      manifest:
+        description: The package.json whose version the repository releases.
+        required: false
+        type: string
+        default: package.json
+    outputs:
+      version:
+        description: The version.
+        value: ${{ jobs.version.outputs.version }}
+      previous:
+        description: The release before it (its tag); empty for the first.
+        value: ${{ jobs.version.outputs.previous }}
+      tagged:
+        description: Whether its tag stands already on this commit ('true') - a release run again.
+        value: ${{ jobs.version.outputs.tagged }}
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      previous: ${{ steps.version.outputs.previous }}
+      tagged: ${{ steps.version.outputs.tagged }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0   # the tags: is this version released already, which is the last, the version before
+          persist-credentials: false
+
+      # The shared scripts, from this workflow's own commit - the one its caller pins.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .shared
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      # A pull request names no release commit: a version tagged already stops it, whatever the tag's commit.
+      - name: Version
+        id: version
+        env:
+          MANIFEST: ${{ inputs.manifest }}
+          RELEASE_COMMIT: ${{ github.event_name == 'push' && github.sha || '' }}
+          SCRIPTS_COMMIT: ${{ job.workflow_sha }}
+        run: bash .shared/.github/scripts/release-version.sh "$MANIFEST" "$(jq --exit-status --raw-output .version "$MANIFEST")"
