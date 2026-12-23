@@ -34,7 +34,7 @@ Plans can change; the order and the content of a release may move.
 ## Now — 0.5.0
 
 - **Site.** The web app begins with its welcome page: what the platform is and which games it has, at a glance, in
-  English and in Russian, in a light and a dark theme, on a phone and on a desktop. This page alone is open to all; the
+  English, German, French and Russian, in a light and a dark theme, on a phone and on a desktop. This page alone is open to all; the
   rest follows with the opening. From here on the app ships with every release.
 
 ## Next, in this order

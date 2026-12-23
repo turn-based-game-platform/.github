@@ -16,8 +16,8 @@ way a full team would.
 | Next | | Accounts in the web app, then chat, then the first games in the browser |
 
 The backend works, is tested and runs on its server from signed releases, not open to players yet; the web app they will
-use is being built. The code is open — every repository but the web app's, which is yet to open. Every release, shipped
-and planned: [**the roadmap**](https://github.com/turn-based-game-platform/.github/blob/main/profile/ROADMAP.md).
+use is being built. The code is open, every repository of it. Every release, shipped and planned:
+[**the roadmap**](https://github.com/turn-based-game-platform/.github/blob/main/profile/ROADMAP.md).
 
 ### The games
 
