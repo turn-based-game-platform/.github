@@ -18,6 +18,9 @@ The whole platform from its released images, the development stack, a service fr
 
 - From a feature branch to `develop`, in every repository; `main` takes a pull request from `develop` — a release.
   Its checks must pass — the build under the shared analyzers, the format gate, the tests.
+- It names its task: `Closes turn-based-game-platform/tbgp-deploy#12` when it finishes one, `Part of
+  turn-based-game-platform/tbgp-deploy#12` when more is to come. A linked task moves on the
+  [board](https://github.com/orgs/turn-based-game-platform/projects/1) by itself: in progress, then done with the merge.
 - Commits follow Conventional Commits, one line each: `type(scope): description`, one behaviour per commit.
 - Tests come with the change; a fix comes with a test that failed before it.
 - A change keeps its repository's approach — its README says how the repository is built.
