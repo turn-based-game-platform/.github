@@ -1,11 +1,14 @@
 name: Process release
 
 # A merge to main releases a process of the platform - a service or a BFF - called by the process's own
-# main-pipeline.yml: the gate runs again, the image goes to GHCR (tags: the version and sha-<commit>, never latest) and
-# the merge commit gets the annotated tag v<version>, whose message names every image it pushed by digest, a line each -
-# that digest is what the platform release pins. A version that already has its tag, or no changelog section, stops the
-# run before anything is published: every merge to main carries a new <VersionPrefix>. A caller pins this file by its
-# commit; every action here is pinned by its commit too, its version in a comment, which Dependabot moves on.
+# main-pipeline.yml: the gate runs again with a token that only reads, then the image goes to GHCR (tags: the version and
+# sha-<commit>, never latest) with the attestation of its build, and the merge commit gets the annotated tag v<version>,
+# whose message names every image it pushed by digest, a line each - that digest is what the platform release pins. The
+# version is checked before anything is published (the shared scripts' release-version.sh): new, above the last
+# release, with its changelog section, the release before it run - every merge to main carries a new <VersionPrefix>. A
+# release cut short after its tag is run again on the same commit and finishes: the tag names the images already, and
+# only a missing page is made. A caller pins this file by its commit; every action here is pinned by its commit too, its
+# version in a comment, which Dependabot moves on.
 
 on:
   workflow_call:
@@ -25,51 +28,64 @@ on:
         type: string
         default: ''
 
+# What the release as a whole may do; each job takes only its part.
 permissions:
-  contents: write   # the version tag and its release page
-  packages: write   # the images in GHCR; reading the platform's packages too
+  contents: write       # the version tag and its release page
+  packages: write       # the images in GHCR; reading the platform's packages too
+  id-token: write       # the build's attestation: its signing certificate, issued to this run
+  attestations: write   # the attestation kept by GitHub
 
 jobs:
-  release:
+  verify:
+    # The version and the gate: nothing this job runs - the restore, the build, the tests - can publish.
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
     env:
       # Platform.Shared.* (the platform-shared organization) and TurnBasedGame.Contracts (this one) come from GitHub
       # Packages' NuGet feeds, which ask for a token even for a public package: the run's own token reads them.
       NuGetPackageSourceCredentials_PlatformShared: Username=${{ github.actor }};Password=${{ github.token }}
       NuGetPackageSourceCredentials_TurnBasedGame: Username=${{ github.actor }};Password=${{ github.token }}
-      IMAGE: ghcr.io/${{ github.repository }}
-      EXTRA_IMAGE: ${{ inputs.extra-image && format('ghcr.io/{0}/{1}', github.repository_owner, inputs.extra-image) || '' }}
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      previous: ${{ steps.version.outputs.previous }}
+      tagged: ${{ steps.version.outputs.tagged }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0   # the tags: is this version released already?
+          fetch-depth: 0   # the tags: is this version released already, which is the last, the version before
+
+      # The shared scripts, from this pipeline's own commit - the one its caller pins.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .shared
+          sparse-checkout: .github/scripts
 
       # The SDK global.json names: the runner image carries newer ones, which would build with other analyzers.
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
+      # The version the project names: new, above the last release, with its changelog section, the release before it
+      # run - or this very commit's, already tagged by a run cut short after its tag.
       - name: Version
         id: version
         env:
           PROJECT: ${{ inputs.project }}
+          EXTRA_IMAGE: ${{ inputs.extra-image }}
           EXTRA_CONTEXT: ${{ inputs.extra-image-context }}
+          RELEASE_COMMIT: ${{ github.sha }}
+          SCRIPTS_COMMIT: ${{ job.workflow_sha }}
         run: |
           if [ "${EXTRA_IMAGE:+set}" != "${EXTRA_CONTEXT:+set}" ]; then
             echo "::error::extra-image and extra-image-context are given together or not at all"
             exit 1
           fi
-          version=$(dotnet msbuild "$PROJECT" -getProperty:VersionPrefix)
-          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
-            echo "::error::v$version is released already - raise <VersionPrefix> in Directory.Build.props"
-            exit 1
-          fi
-          if ! grep -q "^## \[${version//./\\.}\]" CHANGELOG.md; then
-            echo "::error::CHANGELOG.md has no section for $version - the release's page is made of it"
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          bash .shared/.github/scripts/release-version.sh "$PROJECT"
 
       - name: Restore
         run: dotnet restore
@@ -83,6 +99,25 @@ jobs:
       - name: Test
         run: dotnet test --no-build --configuration Release --verbosity normal
 
+  publish:
+    # Once the version's tag stands, its images are published: a run again of a release cut short after its tag
+    # publishes nothing.
+    needs: verify
+    if: needs.verify.outputs.tagged != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write       # the version tag
+      packages: write       # the images
+      id-token: write       # the attestation's certificate
+      attestations: write   # the attestation
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+      IMAGE: ghcr.io/${{ github.repository }}
+      EXTRA_IMAGE: ${{ inputs.extra-image && format('ghcr.io/{0}/{1}', github.repository_owner, inputs.extra-image) || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -90,6 +125,10 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
+
+      - name: Short commit
+        id: commit
+        run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
 
       - name: Image
         id: image
@@ -104,12 +143,19 @@ jobs:
           build-args: |
             SOURCE_REVISION=${{ github.sha }}
           tags: |
-            ${{ env.IMAGE }}:${{ steps.version.outputs.version }}
-            ${{ env.IMAGE }}:sha-${{ steps.version.outputs.short }}
+            ${{ env.IMAGE }}:${{ env.VERSION }}
+            ${{ env.IMAGE }}:sha-${{ steps.commit.outputs.short }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.version=${{ env.VERSION }}
+
+      # That the image is this workflow's build of this commit: kept by GitHub, read with `gh attestation verify`.
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.image.outputs.digest }}
+          create-storage-record: false   # GitHub's artifact records serve deployments the platform does not record there
 
       # An image released with the process, under its version - the platform's compose runs it without the process's
       # repository, and the tag's message names its digest on a line of its own.
@@ -123,16 +169,24 @@ jobs:
           push: true
           provenance: false
           tags: |
-            ${{ env.EXTRA_IMAGE }}:${{ steps.version.outputs.version }}
-            ${{ env.EXTRA_IMAGE }}:sha-${{ steps.version.outputs.short }}
+            ${{ env.EXTRA_IMAGE }}:${{ env.VERSION }}
+            ${{ env.EXTRA_IMAGE }}:sha-${{ steps.commit.outputs.short }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.version=${{ env.VERSION }}
 
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        if: inputs.extra-image != ''
+        with:
+          subject-name: ${{ env.EXTRA_IMAGE }}
+          subject-digest: ${{ steps.extra.outputs.digest }}
+          create-storage-record: false   # GitHub's artifact records serve deployments the platform does not record there
+
+      # The tag names the images by digest, so it comes after them; from then on no one moves it (a ruleset), and a
+      # later commit with this version stops at the version's check.
       - name: Version tag
         env:
-          VERSION: ${{ steps.version.outputs.version }}
           DIGEST: ${{ steps.image.outputs.digest }}
           EXTRA_DIGEST: ${{ steps.extra.outputs.digest }}
         run: |
@@ -150,15 +204,32 @@ jobs:
               "${image%@*}" "$VERSION" "${image#*@}" "$VERSION" "$GITHUB_SHA"
           done >> "$GITHUB_STEP_SUMMARY"
 
-      # The version's page on GitHub, made of the repository's own files only: its changelog section, every image the
-      # version pushed by digest (the tag's message), the changes since the version before.
+  page:
+    # The version's page on GitHub, made of the repository's own files only: its changelog section, every image the
+    # version pushed by digest (the tag's message), the changes since the version before - after a publish, or on a run
+    # again whose tag stands already, when the page is not there yet.
+    needs: [verify, publish]
+    if: always() && needs.verify.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.publish.result)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # the release page
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0   # the version's tag and its message
+
       - name: Release page
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          PREVIOUS: ${{ needs.verify.outputs.previous }}
         run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "The page of v$VERSION stands already."
+            exit 0
+          fi
           notes="$RUNNER_TEMP/release-notes.md"
-          previous=$(git tag --list 'v*' --sort=-version:refname | { grep -vx "v$VERSION" || true; } | sed -n 1p)
           {
             awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 {p = 1; next} /^## \[/ {p = 0} p' CHANGELOG.md
             echo
@@ -166,9 +237,9 @@ jobs:
             echo
             # shellcheck disable=SC2016 # the backticks are Markdown's, not a command substitution
             git tag --list --format='%(contents)' "v$VERSION" | sed -n 's/^image \(.*\)$/- `\1`/p'
-            if [ -n "$previous" ]; then
+            if [ -n "$PREVIOUS" ]; then
               echo
-              echo "**Changes:** $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$previous...v$VERSION"
+              echo "**Changes:** $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$PREVIOUS...v$VERSION"
             fi
           } > "$notes"
           gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file "$notes"
