@@ -12,18 +12,19 @@ way a full team would.
 | | Release | What it brings |
 |---|---|---|
 | Shipped | 0.4.6 | Kept safe: the latest .NET security fixes, lighter images, a quieter server |
-| **Now** | **0.4.7** | **The player app's first slice in the browser** |
-| Next | 0.5.0 | Games and statuses |
+| **Now** | **0.5.0** | **The web app begins: its welcome page in the browser** |
+| Next | | Accounts in the web app, then chat, then the first games in the browser |
 
-The backend is complete and tested, and runs on its server from signed releases; the web app comes next. The code is
-open — every repository but the web app's, which opens with its first slice. Every release, shipped and planned:
-[**the roadmap**](https://github.com/turn-based-game-platform/.github/blob/main/profile/ROADMAP.md).
+The backend works, is tested and runs on its server from signed releases, not open to players yet; the web app they will
+use is being built. The code is open — every repository but the web app's, which is yet to open. Every release, shipped
+and planned: [**the roadmap**](https://github.com/turn-based-game-platform/.github/blob/main/profile/ROADMAP.md).
 
 ### The games
 
 - **Today:** tic-tac-toe, battleship and reversi. The server owns every rule, and each player sees the board through
   their own eyes, pushed to them in real time.
-- **Next:** played live in the browser with player-to-player chat, then lobbies, an admin panel and player progression.
+- **Next:** the web app — signing in, player-to-player chat, then tic-tac-toe and reversi played in the browser; later
+  battleship and a catalog, group chats, lobbies, an admin panel and player progression.
 
 ### Try it
 
