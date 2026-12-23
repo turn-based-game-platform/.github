@@ -14,6 +14,8 @@ must act on, a minor one adds what a caller may use, a patch changes nothing a c
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-23
+
 A caller acts on this version: its pull request's checks name the process's project, and its release grants the rights
 of the build's attestation.
 
@@ -62,5 +64,6 @@ The first release: one pull request check and one release for every process, eac
 - **Every action pinned by its commit**, its version in a comment; Dependabot proposes the next one by a pull request
   (`.github/dependabot.yml`).
 
-[Unreleased]: https://github.com/turn-based-game-platform/.github/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/turn-based-game-platform/.github/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/turn-based-game-platform/.github/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/turn-based-game-platform/.github/releases/tag/v1.0.0
