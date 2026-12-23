@@ -1,12 +1,18 @@
 name: Process checks
 
 # The checks of a pull request to every process of the platform - each service and both BFFs - called by the process's
-# own pr-pipeline.yml: restore, gitleaks over the pull request's commits, build, the format gate, the tests. A caller
-# pins this file by its commit, so its checks change only by a commit of its own; every action here is pinned by its
-# commit too, its version in a comment, which Dependabot moves on.
+# own pr-pipeline.yml: restore, gitleaks over the pull request's commits, build, the format gate, the tests, and on a
+# pull request to main the version its merge would release. A caller pins this file by its commit, so its checks change
+# only by a commit of its own; every action here is pinned by its commit too, its version in a comment, which
+# Dependabot moves on.
 
 on:
   workflow_call:
+    inputs:
+      project:
+        description: The project whose VersionPrefix is the process's version - its .Api project.
+        required: true
+        type: string
 
 # The checks read the repository and the platform's packages, nothing else.
 permissions:
@@ -17,21 +23,42 @@ jobs:
   build-test-format:
     # A fixed image, moved on deliberately (ubuntu-latest switches under us).
     runs-on: ubuntu-24.04
+    # A hung step ends here, not at GitHub's six hours.
+    timeout-minutes: 30
     env:
       # Platform.Shared.* (the platform-shared organization) and TurnBasedGame.Contracts (this one) come from GitHub
       # Packages' NuGet feeds, which ask for a token even for a public package: the run's own token reads them.
       NuGetPackageSourceCredentials_PlatformShared: Username=${{ github.actor }};Password=${{ github.token }}
       NuGetPackageSourceCredentials_TurnBasedGame: Username=${{ github.actor }};Password=${{ github.token }}
     steps:
-      # The whole history: gitleaks below reads this pull request's commits against its base.
+      # The whole history: gitleaks below reads this pull request's commits against its base, the version's check the
+      # tags.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+
+      # The shared scripts, from this pipeline's own commit - the one its caller pins.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.base_ref == 'main'
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: .shared
+          sparse-checkout: .github/scripts
 
       # The SDK global.json names: the runner image carries newer ones, which would build with other analyzers.
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
+
+      # A pull request to main is a release: the version its merge would publish is checked now, as the release checks
+      # it - a merge to main cannot be taken back.
+      - name: The release's version
+        if: github.base_ref == 'main'
+        env:
+          PROJECT: ${{ inputs.project }}
+          SCRIPTS_COMMIT: ${{ job.workflow_sha }}
+        run: bash .shared/.github/scripts/release-version.sh "$PROJECT"
 
       - name: Restore
         run: dotnet restore

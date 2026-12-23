@@ -14,6 +14,33 @@ must act on, a minor one adds what a caller may use, a patch changes nothing a c
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-23
+
+A caller acts on this version: its pull request's checks name the process's project, and its release grants the rights
+of the build's attestation.
+
+### Changed
+
+- **`process-pr.yml` takes the input `project`** — the project whose `VersionPrefix` is the version, as the release
+  takes it — and on a pull request to `main` checks the version its merge would release, as the release does: a merge
+  to `main` cannot be taken back. **Breaking**: a caller passes `project`.
+- **`process-main.yml` runs in three jobs:** `verify` — the version and the gate, its token reading only; `publish` —
+  the images, their attestation and the version's tag; `page` — the release page. **Breaking**: a caller's job grants
+  `id-token: write` and `attestations: write` beside `contents: write` and `packages: write`.
+- **The version's check is one script, `.github/scripts/release-version.sh`,** which both pipelines check out at their
+  own commit (`job.workflow_sha`) and run from no other. Besides a version already tagged and one without its section,
+  it stops a version not above the last release and one whose section before is not the last release: GitHub keeps one
+  pending run of a release and drops the one before it for the next, so a release that never ran is run first.
+- **A release cut short after its tag finishes on a run again of the same commit:** its images and tag stand, so only
+  a missing page is made; another commit with that version stops.
+
+### Added
+
+- **The build's attestation of every image** (`actions/attest`, a provenance the run signs with its own identity, kept
+  by GitHub): that the image is this workflow's build of this commit — `gh attestation verify oci://<image>@<digest>
+  --owner <organization>`.
+- **A time limit on every job** (`timeout-minutes`): a hung step ends there, not at GitHub's six hours.
+
 ## [1.0.0] - 2026-12-20
 
 The first release: one pull request check and one release for every process, each process calling them by their commit.
@@ -37,5 +64,6 @@ The first release: one pull request check and one release for every process, eac
 - **Every action pinned by its commit**, its version in a comment; Dependabot proposes the next one by a pull request
   (`.github/dependabot.yml`).
 
-[Unreleased]: https://github.com/turn-based-game-platform/.github/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/turn-based-game-platform/.github/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/turn-based-game-platform/.github/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/turn-based-game-platform/.github/releases/tag/v1.0.0
