@@ -25,25 +25,34 @@ Plans can change; the order and the content of a release may move.
   are built on is described whole, every response typed.
 - **0.4.5 — Run as in production.** Every request traced through the services, the database and the message bus, and
   each service's load watched; the logs kept for a set time and set up together with the platform; a message that
-  failed can be sent again once its cause is fixed; a secure way in from the internet, still closed until the player
-  app; the API documents readable and alike in every service.
+  failed can be sent again once its cause is fixed; a secure way in from the internet, closed at first; the
+  API documents readable and alike in every service.
 - **0.4.6 — Kept safe.** The whole platform on the latest .NET security fixes; every image built for the machine it
   runs on alone — the largest now a third of its former size; a server that keeps only the releases it may return to
   and writes far fewer lines.
 
-## Now — 0.4.7
+## Now — 0.5.0
 
-- **The player app, first slice:** sign up, sign in and chat one on one in the browser.
+- **Site.** The web app begins with its welcome page: what the platform is and which games it has, at a glance, in
+  English, German, French and Russian, in a light and a dark theme, on a phone and on a desktop. This page alone is open to all; the
+  rest follows with the opening. From here on the app ships with every release.
 
-## Next
+## Next, in this order
 
-- **0.5.0 — Games and statuses:** a catalog of games with their options; looking back through a game move by move;
-  online, busy and invisible; playing from several devices at once.
-- **0.6.0 — Chats:** group chats, a feed of your chats with unread counts, message search, messages encrypted at rest,
-  blocking a player, browser notifications for your turn and new messages.
-- **0.7.0 — Lobbies:** a game opens as a lobby in a chat — players join, the host starts; looking for a game; a time
-  limit per turn.
-- **0.8.0 — The admin panel:** players, chats and games in one place, moderation within set bounds, calling an admin
-  from a chat, a journal of every admin action.
-- **0.9.0 — Reports:** dashboards of how the platform is used.
-- **0.10.0 — Progression:** statistics, levels and achievements.
+A release gets its number when the work on it starts.
+
+- **Account:** sign up and sign in from the app, your profile — a nickname, a name, an avatar —, account pages and
+  emails in the app's look and in your language.
+- **Chat:** find a player and write to them, live.
+- **First game:** tic-tac-toe and reversi in the browser, from an invitation in a chat to the result.
+- **Analytics:** dashboards of how the platform is used — registrations, sign-ins, messages, games.
+- **Games:** a catalog of games with their options, battleship in the browser, looking back through a game move by move.
+- **In touch:** who is online, busy or invisible; favorite players; several devices at once; browser notifications for
+  your turn and new messages.
+- **Groups:** group chats, a feed of your chats with unread counts, message search.
+- **Lobby:** a game opens as a lobby in a chat — players join, the host starts; looking for a game; a time limit per
+  turn.
+- **Admin panel:** players, chats and games in one place, moderation within set bounds, calling an admin from a chat, a
+  journal of every admin action.
+- **Opening:** anyone may register and play; a player can block another.
+- **Later — Progression:** statistics, levels and achievements.
