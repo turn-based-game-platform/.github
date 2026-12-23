@@ -1,6 +1,7 @@
 name: Bug report
 description: Something in the platform does not work as it should.
-labels: ["bug", "needs-triage"]
+type: Bug
+labels: ["needs-triage"]
 body:
   - type: markdown
     attributes:
