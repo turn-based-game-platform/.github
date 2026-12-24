@@ -1,0 +1,204 @@
+name: Image release
+
+# The release of a version already checked, one for everything the platform ships as an image: the image goes to GHCR
+# (tags: the version and sha-<commit>, never latest) with the attestation of its build, and the merge commit gets the
+# annotated tag v<version>, whose message names every image it pushed by digest, a line each - that digest is what the
+# platform release pins. Then the version's page. Called by process-main.yml for a process and by the web apps' own main
+# pipeline, each after its gate and after release-version.sh. A release cut short after its tag is run again on the same
+# commit and finishes: the tag names the images already, and only a missing page is made. Every action here is pinned by
+# its commit, its version in a comment, which Dependabot moves on.
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: The version released, as release-version.sh checked it.
+        required: true
+        type: string
+      previous:
+        description: The release before it (its tag); empty for the first.
+        required: false
+        type: string
+        default: ''
+      tagged:
+        description: Whether the version's tag stands already on this commit ('true') - a release run again.
+        required: true
+        type: string
+      image:
+        description: The image's name in this organization's GHCR; the repository's own when empty.
+        required: false
+        type: string
+        default: ''
+      dockerfile:
+        description: The image's Dockerfile, from the repository's root, which is the folder it is built from.
+        required: false
+        type: string
+        default: Dockerfile
+      package-feeds:
+        description: Whether the build reads GitHub Packages' NuGet feeds - it gets the run's own token as a secret then.
+        required: false
+        type: boolean
+        default: false
+      extra-image:
+        description: An image released beside it under the same version (its name in this organization's GHCR); none when empty.
+        required: false
+        type: string
+        default: ''
+      extra-image-context:
+        description: The folder the extra image is built from; given exactly when extra-image is.
+        required: false
+        type: string
+        default: ''
+
+# What the release as a whole may do; each job takes only its part.
+permissions:
+  contents: write       # the version tag and its release page
+  packages: write       # the images in GHCR; reading the platform's packages too
+  id-token: write       # the build's attestation: its signing certificate, issued to this run
+  attestations: write   # the attestation kept by GitHub
+
+jobs:
+  publish:
+    # Once the version's tag stands, its images are published: a run again of a release cut short after its tag
+    # publishes nothing.
+    if: inputs.tagged != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write       # the version tag
+      packages: write       # the images
+      id-token: write       # the attestation's certificate
+      attestations: write   # the attestation
+    env:
+      VERSION: ${{ inputs.version }}
+      IMAGE: ghcr.io/${{ inputs.image && format('{0}/{1}', github.repository_owner, inputs.image) || github.repository }}
+      EXTRA_IMAGE: ${{ inputs.extra-image && format('ghcr.io/{0}/{1}', github.repository_owner, inputs.extra-image) || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Short commit
+        id: commit
+        run: echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Image
+        id: image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ inputs.dockerfile }}
+          platforms: linux/amd64
+          push: true
+          provenance: false   # a plain image manifest: the digest names the image itself
+          secrets: |
+            ${{ inputs.package-feeds && format('nuget_token={0}', github.token) || '' }}
+          build-args: |
+            SOURCE_REVISION=${{ github.sha }}
+          tags: |
+            ${{ env.IMAGE }}:${{ env.VERSION }}
+            ${{ env.IMAGE }}:sha-${{ steps.commit.outputs.short }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ env.VERSION }}
+
+      # That the image is this workflow's build of this commit: kept by GitHub, read with `gh attestation verify`.
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE }}
+          subject-digest: ${{ steps.image.outputs.digest }}
+          create-storage-record: false   # GitHub's artifact records serve deployments the platform does not record there
+
+      # An image released beside it, under its version - the platform's compose runs it without its repository, and the
+      # tag's message names its digest on a line of its own.
+      - name: Extra image
+        id: extra
+        if: inputs.extra-image != ''
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ inputs.extra-image-context }}
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: |
+            ${{ env.EXTRA_IMAGE }}:${{ env.VERSION }}
+            ${{ env.EXTRA_IMAGE }}:sha-${{ steps.commit.outputs.short }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ env.VERSION }}
+
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        if: inputs.extra-image != ''
+        with:
+          subject-name: ${{ env.EXTRA_IMAGE }}
+          subject-digest: ${{ steps.extra.outputs.digest }}
+          create-storage-record: false   # GitHub's artifact records serve deployments the platform does not record there
+
+      # The tag names the images by digest, so it comes after them; from then on no one moves it (a ruleset), and a
+      # later commit with this version stops at the version's check.
+      - name: Version tag
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+          EXTRA_DIGEST: ${{ steps.extra.outputs.digest }}
+        run: |
+          images=("$IMAGE@$DIGEST")
+          [ -z "$EXTRA_IMAGE" ] || images+=("$EXTRA_IMAGE@$EXTRA_DIGEST")
+          message=()
+          for image in "${images[@]}"; do message+=(-m "image $image"); done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v$VERSION" "${message[@]}" "$GITHUB_SHA"
+          git push origin "v$VERSION"
+          for image in "${images[@]}"; do
+            # shellcheck disable=SC2016 # the backticks are Markdown's, not a command substitution
+            printf '### %s:%s\n\n- digest: `%s`\n- tag: `v%s` on `%s`\n\n' \
+              "${image%@*}" "$VERSION" "${image#*@}" "$VERSION" "$GITHUB_SHA"
+          done >> "$GITHUB_STEP_SUMMARY"
+
+  page:
+    # The version's page on GitHub, made of the repository's own files only: its changelog section, every image the
+    # version pushed by digest (the tag's message), the changes since the version before - after a publish, or on a run
+    # again whose tag stands already, when the page is not there yet.
+    needs: publish
+    if: always() && contains(fromJSON('["success", "skipped"]'), needs.publish.result)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # the release page
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0   # the version's tag and its message
+
+      - name: Release page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          PREVIOUS: ${{ inputs.previous }}
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            echo "The page of v$VERSION stands already."
+            exit 0
+          fi
+          notes="$RUNNER_TEMP/release-notes.md"
+          {
+            awk -v v="$VERSION" 'index($0, "## [" v "]") == 1 {p = 1; next} /^## \[/ {p = 0} p' CHANGELOG.md
+            echo
+            echo "**Images**"
+            echo
+            # shellcheck disable=SC2016 # the backticks are Markdown's, not a command substitution
+            git tag --list --format='%(contents)' "v$VERSION" | sed -n 's/^image \(.*\)$/- `\1`/p'
+            if [ -n "$PREVIOUS" ]; then
+              echo
+              echo "**Changes:** $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$PREVIOUS...v$VERSION"
+            fi
+          } > "$notes"
+          gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file "$notes"

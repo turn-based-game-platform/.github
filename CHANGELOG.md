@@ -1,8 +1,8 @@
 # Changelog
 
-All notable changes to the platform's shared pipelines are documented here: `process-pr.yml` and `process-main.yml` in
-`.github/workflows`, which every process of the platform — each service and both backends-for-frontend — calls by its
-commit.
+All notable changes to the platform's shared pipelines are documented here: in `.github/workflows`, `process-pr.yml` and
+`process-main.yml`, which every process of the platform — each service and both backends-for-frontend — calls by its
+commit, and `release-version.yml` and `image-release.yml`, which the web apps call the same way.
 
 The version tags of this repository (`vX.Y.Z`, signed by the organization's owner) version these pipelines alone. The
 profile and the community files (`profile/`, `SECURITY.md`, `CONTRIBUTING.md`, the issue forms, the pull request
@@ -13,6 +13,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 must act on, a minor one adds what a caller may use, a patch changes nothing a caller relies on.
 
 ## [Unreleased]
+
+## [2.1.0] - 2026-12-23
+
+The release of an image stands apart from a process's gate, so the web apps, which no .NET SDK builds, are released the
+same way. A process's caller changes nothing.
+
+### Added
+
+- **`image-release.yml` — the release of a version already checked,** for everything the platform ships as an image
+  (`contents: write`, `packages: write`, `id-token: write`, `attestations: write`): the image to GHCR, its attestation,
+  the version's tag, the release page. Inputs: `version`, `previous` and `tagged` — what the version's check wrote;
+  `image` — a name of its own instead of the repository's; `dockerfile`; `package-feeds` — whether the build reads the
+  NuGet feeds; `extra-image` and `extra-image-context`.
+- **`release-version.yml` — the check of a version kept in a `package.json`** (`contents: read`), by the same script, on
+  a merge to `main` and on a pull request to it.
+
+### Changed
+
+- **`process-main.yml` hands the version it checked to `image-release.yml`:** the images, the tag and the page are made
+  there. Its inputs and the rights a caller grants stay the same; the images' attestations name that workflow as their
+  signer.
 
 ## [2.0.0] - 2026-12-23
 
@@ -64,6 +85,7 @@ The first release: one pull request check and one release for every process, eac
 - **Every action pinned by its commit**, its version in a comment; Dependabot proposes the next one by a pull request
   (`.github/dependabot.yml`).
 
-[Unreleased]: https://github.com/turn-based-game-platform/.github/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/turn-based-game-platform/.github/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/turn-based-game-platform/.github/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/turn-based-game-platform/.github/compare/v1.0.0...v2.0.0
 [1.0.0]: https://github.com/turn-based-game-platform/.github/releases/tag/v1.0.0
