@@ -2,6 +2,6 @@
 # 2026-04, the repository and the commit of the workflow file that defines a job, which the shared pipelines check
 # their scripts out at. This goes once a release of actionlint knows them.
 paths:
-  .github/workflows/process-*.yml:
+  .github/workflows/{process-*,release-version}.yml:
     ignore:
       - 'property "workflow_(repository|sha)" is not defined in object type'

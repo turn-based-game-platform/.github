@@ -17,11 +17,14 @@ The whole platform from its released images, the development stack, a service fr
 ## A pull request
 
 - From a feature branch to `develop`, in every repository; `main` takes a pull request from `develop` — a release.
-  Its checks must pass — the build under the shared analyzers, the format gate, the tests.
+  Its checks must pass — the build under the shared analyzers, the format gate, the tests; the web apps' also in three
+  browser engines.
 - It names its task: `Closes turn-based-game-platform/tbgp-deploy#12` when it finishes one, `Part of
-  turn-based-game-platform/tbgp-deploy#12` when more is to come. A linked task moves on the
-  [board](https://github.com/orgs/turn-based-game-platform/projects/1) by itself: in progress, then done with the merge.
-- Commits follow Conventional Commits, one line each: `type(scope): description`, one behaviour per commit.
+  turn-based-game-platform/tbgp-deploy#12` when more is to come. The merge that closes a task puts it to done on the
+  [board](https://github.com/orgs/turn-based-game-platform/projects/1).
+- Commits follow Conventional Commits, one line each: `type(scope): description`, one behaviour per commit. One that
+  makes a task names it by its number in the tracker: `feat(docker): TBGP-12: description`; so does the pull request's
+  title.
 - Tests come with the change; a fix comes with a test that failed before it.
 - A change keeps its repository's approach — its README says how the repository is built.
 - Every repository is licensed under the GNU AGPL v3; a contribution is made under it.
